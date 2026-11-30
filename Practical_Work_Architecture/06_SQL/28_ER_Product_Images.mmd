@@ -1,0 +1,16 @@
+erDiagram
+    products ||--o| product_images : "имеет основное изображение"
+    products {
+        int id PK
+        varchar name
+        text image_url "прежнее поле, не используется для показа"
+    }
+    product_images {
+        int id PK
+        int product_id FK "UNIQUE, ON DELETE CASCADE"
+        mediumblob image_data "байты изображения, до 1 МиБ"
+        varchar mime_type "image/jpeg | image/png | image/webp"
+        int file_size "CHECK 1..1048576"
+        char sha256 "64 hex"
+        datetime created_at
+    }

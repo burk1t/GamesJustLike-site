@@ -39,11 +39,13 @@ try {
     $subcategories = $subcategoriesData['subcategories'] ?? [];
 
     $subcategoryName = '';
+    $categoryId = 0;
     $subcategoryId = (int)($game['subcategory_id'] ?? 0);
 
     foreach ($subcategories as $subcategory) {
         if ((int)$subcategory['id'] === $subcategoryId) {
             $subcategoryName = $subcategory['name'];
+            $categoryId = (int)($subcategory['category_id'] ?? 0);
             break;
         }
     }
@@ -62,7 +64,6 @@ try {
 
 $name = htmlspecialchars($game['name'] ?? '', ENT_QUOTES, 'UTF-8');
 $description = htmlspecialchars($game['description'] ?? 'Описание отсутствует.', ENT_QUOTES, 'UTF-8');
-$image = htmlspecialchars($game['image_url'] ?? '', ENT_QUOTES, 'UTF-8');
 $developer = htmlspecialchars($game['developer'] ?? 'Не указан', ENT_QUOTES, 'UTF-8');
 $platforms = htmlspecialchars($game['platforms'] ?? 'Не указаны', ENT_QUOTES, 'UTF-8');
 $price = (float)($game['price'] ?? 0);
@@ -101,9 +102,26 @@ $gameType = htmlspecialchars($game['game_type'] ?? 'Не указан', ENT_QUOT
     <p><a href="index.php">← Вернуться в каталог</a></p>
 
     <section class="game-card" style="max-width:900px;margin:30px auto;padding:25px;">
-        <?php if ($image): ?>
-            <img src="<?= $image ?>" alt="<?= $name ?>"
-                 style="width:100%;max-height:400px;object-fit:cover;border-radius:12px;">
+        <img src="product-image.php?product_id=<?= (int)$game['id'] ?>" alt="<?= $name ?>" onerror="this.onerror=null;this.src='images/no-image.svg'"
+             style="width:100%;max-height:400px;object-fit:cover;border-radius:12px;">
+
+        <?php if ($categoryId > 0): ?>
+        <div class="category-video" style="margin:20px 0;">
+            <h3 style="margin:0 0 10px;color:#66c0f4;">🎬 Видео категории</h3>
+            <video id="categoryVideo" controls preload="metadata" playsinline
+                   src="category-video.php?category_id=<?= $categoryId ?>"
+                   style="width:100%;max-height:400px;border-radius:12px;background:#000;"></video>
+            <p id="categoryVideoMsg" hidden style="color:#a4a4a4;">Для этой категории видео пока нет.</p>
+        </div>
+        <script>
+            (function () {
+                var v = document.getElementById("categoryVideo");
+                v.addEventListener("error", function () {
+                    v.hidden = true;
+                    document.getElementById("categoryVideoMsg").hidden = false;
+                });
+            })();
+        </script>
         <?php endif; ?>
 
         <div class="game-card-content">
@@ -193,13 +211,10 @@ try {
                 <?php
                 $sId = (int)$similar['id'];
                 $sName = htmlspecialchars($similar['name'] ?? '', ENT_QUOTES, 'UTF-8');
-                $sImage = htmlspecialchars($similar['image_url'] ?? '', ENT_QUOTES, 'UTF-8');
                 $sPrice = (float)($similar['price'] ?? 0);
                 ?>
                 <a href="product.php?id=<?= $sId ?>" style="display:block;text-decoration:none;color:inherit;background:#16202d;border-radius:10px;overflow:hidden;">
-                    <?php if ($sImage !== ''): ?>
-                        <img src="<?= $sImage ?>" alt="<?= $sName ?>" style="width:100%;height:120px;object-fit:cover;display:block;">
-                    <?php endif; ?>
+                    <img src="product-image.php?product_id=<?= $sId ?>" alt="<?= $sName ?>" loading="lazy" onerror="this.onerror=null;this.src='images/no-image.svg'" style="width:100%;height:120px;object-fit:cover;display:block;">
                     <div style="padding:10px;">
                         <div style="font-weight:600;margin-bottom:6px;"><?= $sName ?></div>
                         <div style="color:#a4d007;">

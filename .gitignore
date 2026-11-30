@@ -29,3 +29,12 @@ desktop.ini
 # Локальные резервные копии
 product_backup*.php
 index_backup*.php
+
+# Изображения для импорта и журналы (не публикуем)
+/data-api/import/images/
+/data-api/import/mapping.csv
+/data-api/import/import_log_*.txt
+
+# Видео для импорта (BLOB) не публикуем
+/data-api/import/videos/
+*.mp4
